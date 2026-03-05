@@ -76,6 +76,9 @@ def run_linear_regression(df):
     return predictions, y_test.values, df.index[split:], future_pred
 
 def run_lstm(df):
+    if len(df) < 80:
+        st.error(" LSTM needs at least 80 days of data. Please select a wider date range!")
+        st.stop()
     close = df['Close'].values.reshape(-1, 1)
     scaler = MinMaxScaler()
     scaled = scaler.fit_transform(close)
@@ -102,7 +105,6 @@ def run_lstm(df):
               validation_split=0.1, verbose=0)
     predictions = scaler.inverse_transform(model.predict(X_test))
     y_actual = scaler.inverse_transform(y_test.reshape(-1, 1))
-    # Future forecast
     current = scaled[-60:].copy()
     future_pred = []
     for _ in range(forecast_days):
